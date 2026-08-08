@@ -1,0 +1,7 @@
+node_modules/
+out/
+final.mp4
+public/voice.mp3
+voice.srt
+src/cues.json
+.DS_Store

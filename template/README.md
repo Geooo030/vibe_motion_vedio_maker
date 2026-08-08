@@ -1,19 +1,33 @@
 # 口播视频流水线（Codex + Remotion）
-
-一条命令流程：口播稿 -> 语音（edge-tts）-> 动画（Remotion）-> 成片（含语音与字幕）。
+一条命令流程：口播稿 -> 语音（edge-tts）-> 动画（Remotion + 场景系统）-> 成片（含语音与字幕）。
 
 ## 快速开始
-
 ```powershell
+# 0. 确定成片输出目录（首次会询问；之后自动记住，也可随时指定）
+py scripts/output_dir.py get    # 查看已保存的目录
+py scripts/output_dir.py set D:\videos   # 指定/更换目录
+
 # 1. 写口播稿（默认 script.txt）
 # 2. 生成语音 + 字幕 + 时间轴
 py scripts/tts.py
 
-# 3. 渲染成片
-npx.cmd remotion render src/index.ts TalkVideo final.mp4 --browser-executable="C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+# 3. 渲染成片（输出到上面确定的目录，默认文件名 final.mp4）
+py scripts/output_dir.py get
+npx.cmd remotion render src/index.ts TalkVideo "<上面的目录>\final.mp4" --browser-executable="C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 ```
 
-产物：`public/voice.mp3`（语音）、`voice.srt`（字幕）、`final.mp4`（成片）。
+产物：`public/voice.mp3`（语音）、`voice.srt`（字幕）、成片 `final.mp4`（输出目录由 `output_dir.py` 配置决定，默认配置保存在 `~/.vibe-video-maker/config.json`）。
+
+## 场景系统
+`src/scenePlan.ts` 按口播稿内容自动为每句选择动画场景（首句 -> title；数字/百分比 -> data；第一/然后/步骤 -> flow；包括/顿号列举 -> list；短句/金句词 -> quote；2-4 个短短语 -> keyword；其余 -> spotlight 兜底）。每句在 `src/scenes/` 对应一个确定性组件：
+
+- `TitleScene` 开场大标题
+- `KeywordScene` 关键词标签 + 进度条
+- `ListScene` 编号要点列表
+- `DataScene` 环形数据指标
+- `FlowScene` 流程步骤链
+- `QuoteScene` 金句引用
+- `SpotlightScene` 聚光灯扫词
 
 ## 常用参数
 
@@ -30,8 +44,8 @@ py scripts/tts.py --voice zh-CN-YunjianNeural --rate +10% --width 1920 --height 
 npx.cmd remotion studio src/index.ts
 ```
 
-## 改动画
-
+## 改动点
 - 背景动画：`src/Background.tsx`
-- 字幕样式：`src/Caption.tsx`
+- 场景组件：`src/scenes/*.tsx`
+- 场景匹配规则：`src/scenePlan.ts`
 - 主合成：`src/Video.tsx`

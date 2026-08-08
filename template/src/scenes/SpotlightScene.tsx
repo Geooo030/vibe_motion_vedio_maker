@@ -49,8 +49,7 @@ export const SpotlightScene = ({ cue, time }: SceneRenderProps) => {
           left: `${x - 18}%`,
           width: 430,
           background:
-            "linear-gradient(90deg, rgba(91,140,255,0) 0%, rgba(91,140,255,0.3) 30%, rgba(255,255,255,0.55) 50%, rgba(91,140,255,0.3) 70%, rgba(91,140,255,0) 100%)",
-          filter: "blur(16px)",
+            "linear-gradient(90deg, rgba(91,140,255,0) 0%, rgba(91,140,255,0.25) 25%, rgba(91,140,255,0.45) 42%, rgba(255,255,255,0.72) 50%, rgba(91,140,255,0.45) 58%, rgba(91,140,255,0.25) 75%, rgba(91,140,255,0) 100%)",
           transform: "rotate(-5deg)",
         }}
       />

@@ -17,8 +17,7 @@ export const Background = ({ frame }: { frame: number }) => {
           borderRadius: "50%",
           left: `${left}%`,
           top: `${top}%`,
-          background: `radial-gradient(circle, ${color}55 0%, transparent 70%)`,
-          filter: "blur(46px)",
+          background: `radial-gradient(circle, ${color}99 0%, ${color}44 42%, transparent 74%)`,
         }}
       />
     );

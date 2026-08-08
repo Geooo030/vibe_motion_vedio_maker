@@ -2,10 +2,11 @@
 本目录是一条「口播稿 -> 语音 -> Remotion 动画 -> 成片」的完整流水线。
 
 ## 出片流程（用户要求"做一条视频"时按此执行）
-0. 确定成片输出目录：`py scripts/output_dir.py get` 读取历史；用户请求里有明确路径则直接用它；都没有则询问用户"视频生成到哪里？"，并用 `py scripts/output_dir.py set <目录>` 保存。规则详见根目录 `SKILL.md` 的"成片输出目录"一节。
+0. 按"项目目录规范"创建本视频的项目文件夹（如 `D:\vedio\project\20260809-马斯克身价`，含 `素材/`、`publish_vedio/` 子目录），素材与数据放进 `素材/`。
+1. 确定成片输出目录：项目默认输出到 `<项目文件夹>\publish_vedio\`；先 `py scripts/output_dir.py get` 读取历史，用户请求里有明确路径则直接用它，都没有则询问并 `py scripts/output_dir.py set <目录>` 保存（新项目保存 `publish_vedio/`）。规则详见根目录 `SKILL.md` 的"成片输出目录"与"项目目录规范"两节。
 1. 读取并更新 `script.txt`（口播稿）。
 2. 运行语音合成：`py scripts/tts.py`（生成 `public/voice.mp3` + `voice.srt` + `src/cues.json`）。
-3. 渲染成片（目标目录不存在先创建），输出到上面确定的目录：
+3. 渲染成片（`publish_vedio/` 不存在先创建），输出到上面确定的目录：
    `npx.cmd remotion render src/index.ts TalkVideo "<输出目录>\final.mp4" --browser-executable="C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"`。
 4. 检查成片：时长与语音一致、字幕同步，然后把成片路径交付给用户。
 

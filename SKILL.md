@@ -17,6 +17,13 @@ description: 口播稿一键生成竖屏视频的工作流：口播稿 -> 语音
 - `template/` —— 可复制的完整工程模板（`src/` 动画代码、`src/scenes/` 场景组件、`src/scenePlan.ts` 自动匹配、`scripts/tts.py` 语音脚本、`scripts/output_dir.py` 输出目录配置、`package.json` 等）
 - `assets/demo-frame.png` —— 演示效果帧
 
+## 项目目录规范（一条视频一个项目文件夹）
+做一条视频前，先为它创建专属项目文件夹（例如 `D:\vedio\project\20260809-马斯克身价`）：
+1. 项目文件夹 —— 该视频所有工作产物的根目录：模板副本、口播稿 `script.txt`、语音、字幕、工程文件都放这里。
+2. `素材/` —— 为该视频查找/收集的参考素材与数据放在这里（参考图片、数据表、参考资料等）。
+3. `publish_vedio/` —— 最终成片输出到这里，作为该视频的最终产物（默认文件名 `final.mp4`）。
+4. 项目创建后，把 `publish_vedio/` 保存为默认输出目录：`py scripts/output_dir.py set "<项目文件夹>\publish_vedio"`，之后渲染直接输出到此文件夹。
+
 ## 成片输出目录（先问 → 记住 → 可指定）
 生成视频前先确定成片放在哪，规则如下：
 1. 用户请求里明确给了目录或完整 `.mp4` 路径 → 直接用它作为本次输出；只给目录时文件名默认 `final.mp4`，给完整路径时保留其文件名。随后把它保存为默认目录：`py scripts/output_dir.py set <目录>`。
@@ -26,8 +33,8 @@ description: 口播稿一键生成竖屏视频的工作流：口播稿 -> 语音
 3. 配置保存在 `~/.vibe-video-maker/config.json`，跨会话、跨工作目录长期生效；可用 `py scripts/output_dir.py clear` 清除。
 
 ## 使用步骤（Codex 按此执行）
-0. 按上面的“成片输出目录”规则确定本次输出目录。
-1. 把 `template/` 整个复制到用户指定的工作目录（例如 `D:\agent\space\my_video`）。
+0. 按“项目目录规范”创建本视频的项目文件夹（含 `素材/`、`publish_vedio/`），再按“成片输出目录”规则确定本次输出目录（新项目默认为 `<项目文件夹>\publish_vedio\`，并用 `output_dir.py set` 保存）。
+1. 把 `template/` 整个复制到项目文件夹内的工作目录（例如 `D:\vedio\project\20260809-马斯克身价\workspace`）。
 2. 在模板目录安装依赖：`npm.cmd install --registry=https://registry.npmmirror.com`（国内镜像，避免超时）。
 3. 让用户把口播稿写入 `script.txt`（按句号/标点分段即可）。
 4. 生成语音与字幕：`py scripts/tts.py`（产物：`public/voice.mp3`、`voice.srt`、`src/cues.json`）。
@@ -38,7 +45,7 @@ description: 口播稿一键生成竖屏视频的工作流：口播稿 -> 语音
    - 目标目录不存在时先创建：`New-Item -ItemType Directory -Force -Path <输出目录>`
    - 本机常见 Edge 路径：`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`
    - 若找不到 Edge，去掉 `--browser-executable` 让 Remotion 自动下载 Chrome。
-6. 用 ffprobe 校验成片：分辨率、帧率、有无音轨、时长与语音一致，然后把成片路径交付给用户。
+6. 用 ffprobe 校验成片：分辨率、帧率、有无音轨、时长与语音一致；确认成片位于 `<项目文件夹>\publish_vedio\`，然后把成片路径交付给用户。
 
 
 ## 场景系统（按口播稿内容自动匹配）

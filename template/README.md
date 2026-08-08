@@ -1,9 +1,16 @@
 # 口播视频流水线（Codex + Remotion）
 一条命令流程：口播稿 -> 语音（edge-tts）-> 动画（Remotion + 场景系统）-> 成片（含语音与字幕）。
 
+## 项目目录规范（一条视频一个项目文件夹）
+做一条视频前，先为它创建专属项目文件夹（如 `D:\vedio\project\20260809-马斯克身价`）：
+1. 项目文件夹 —— 该视频所有工作产物的根目录（模板副本、口播稿、语音、字幕、工程文件）。
+2. `素材/` —— 为该视频查找/收集的参考素材与数据放在这里。
+3. `publish_vedio/` —— 最终成片输出到这里（默认文件名 `final.mp4`），作为该视频的最终产物。
+4. 创建项目后，把 `publish_vedio/` 保存为默认输出目录：`py scripts/output_dir.py set "<项目文件夹>\publish_vedio"`。
+
 ## 快速开始
 ```powershell
-# 0. 确定成片输出目录（首次会询问；之后自动记住，也可随时指定）
+# 0. 按“项目目录规范”创建项目文件夹（素材/ + publish_vedio/），并把 publish_vedio 设为成片输出目录（首次会询问；之后自动记住，也可随时指定）
 py scripts/output_dir.py get    # 查看已保存的目录
 py scripts/output_dir.py set D:\videos   # 指定/更换目录
 

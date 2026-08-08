@@ -16,7 +16,7 @@ const extractNumber = (text: string): number | null => {
 
 const extractUnit = (text: string): string => {
   const m = text.match(/(\d+(?:\.\d+)?)\s*([%％倍万亿人个家天年元台])/);
-  return m ? m[1] : "%";
+  return m ? m[2] : "%";
 };
 
 const splitItems = (text: string, max = 5): string[] =>

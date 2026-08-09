@@ -4,4 +4,8 @@ final.mp4
 public/voice.mp3
 voice.srt
 src/cues.json
+src/shots.json
 .DS_Store
+/shots/
+/qa-frames/
+/_qa_tmp/

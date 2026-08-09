@@ -1,51 +1,39 @@
-import {
+﻿import {
   AbsoluteFill,
   Audio,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import cues from "./cues.json";
-import type { Cues } from "./types";
-import { Background } from "./Background";
-import { buildScenePlan } from "./scenePlan";
-import { SceneStage } from "./scenes/SceneStage";
+import type { ShotPlan } from "./scenePlan";
+import plan from "./shots.json";
+import { theme } from "./kit/theme";
+import { ShotView } from "./shots/ShotView";
+import { pickTransition, ShotTransition } from "./kit/transitions";
 
-const data = cues as Cues;
-const plan = buildScenePlan(data.cues);
+const data = plan as ShotPlan;
 
+/** 整片预览合成（含音轨），逐镜头渲染时使用各 shot-N 合成。 */
 export const Video = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const time = frame / fps;
-  const scene = plan.find((p) => time >= p.cue.start && time < p.cue.end) ?? null;
-  const progress = Math.min(1, Math.max(0, time / data.duration));
+  const shot =
+    data.shots.find((s) => time >= s.start && time < s.end) ??
+    data.shots[data.shots.length - 1];
+  if (!shot) {
+    return <AbsoluteFill style={{ backgroundColor: "#000000" }} />;
+  }
+  const local = time - shot.start;
+  const localFrame = Math.round(local * fps);
+  const kind = pickTransition(shot.index);
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0b0f1c" }}>
-      <Background frame={frame} />
-      {scene ? <SceneStage key={scene.cue.index} scene={scene} time={time} frame={frame} /> : null}
+    <AbsoluteFill style={{ backgroundColor: theme.background }}>
+      <ShotTransition frame={localFrame} fps={fps} duration={shot.end - shot.start} kind={kind}>
+        <ShotView shot={shot} time={local} frame={localFrame} />
+      </ShotTransition>
       <Audio src={staticFile("voice.mp3")} />
-      <div
-        style={{
-          position: "absolute",
-          bottom: 96,
-          left: 120,
-          right: 120,
-          height: 10,
-          borderRadius: 5,
-          backgroundColor: "rgba(255,255,255,0.15)",
-        }}
-      >
-        <div
-          style={{
-            width: `${progress * 100}%`,
-            height: "100%",
-            borderRadius: 5,
-            backgroundColor: "#5b8cff",
-          }}
-        />
-      </div>
     </AbsoluteFill>
   );
 };

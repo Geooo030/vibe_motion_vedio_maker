@@ -1,45 +1,47 @@
 import { Easing, interpolate } from "remotion";
 import type { SceneRenderProps } from "./types";
+import { theme, FONT_BODY, FONT_MONO } from "../kit/theme";
+import { ParticleField, CornerBrackets, Typewriter } from "../kit/demos";
+import { SceneShell } from "../kit/sceneKit";
 
-export const SpotlightScene = ({ cue, time }: SceneRenderProps) => {
-  const sweep = interpolate(time, [cue.start, cue.end], [-0.4, 1.1], {
+export const SpotlightScene = ({ cue, time, frame, shotStart }: SceneRenderProps) => {
+  const base = cue.start - (shotStart ?? 0);
+  const sweep = interpolate(time, [base, base + (cue.end - cue.start)], [-0.35, 1.05], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.inOut(Easing.cubic),
   });
-  const p = interpolate(time, [cue.start + 0.1, cue.start + 0.42], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
   const x = sweep * 100;
+  const t0 = (base + 0.1) * 30;
 
   return (
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        overflow: "hidden",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "0 100px",
-      }}
-    >
-      <div
-        style={{
-          fontFamily: "'Microsoft YaHei', sans-serif",
-          fontSize: 82,
-          lineHeight: 1.4,
-          fontWeight: 800,
-          color: "#ffffff",
-          textAlign: "center",
-          textShadow: "0 10px 46px rgba(0,0,0,0.55)",
-          opacity: p,
-          transform: `scale(${0.95 + 0.05 * p})`,
-        }}
-      >
-        {cue.text}
+    <SceneShell label="SPOTLIGHT">
+      <ParticleField frame={frame} start={t0 - 20} seed={55} count={30} colors={[theme.secondary, theme.primary, theme.accent]} speed={0.05} opacity={0.35} />
+      <CornerBrackets frame={frame} color={theme.secondary} />
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 36 }}>
+        <span style={{ fontFamily: FONT_MONO, fontSize: 26, letterSpacing: 6, color: theme.secondary }}>HIGHLIGHT</span>
+        <div
+          style={{
+            fontFamily: FONT_BODY,
+            fontSize: theme.type.titleLg,
+            lineHeight: 1.4,
+            fontWeight: 900,
+            color: theme.text,
+            textAlign: "center",
+            maxWidth: 920,
+            textShadow: `0 14px 60px rgba(0,0,0,0.6)`,
+          }}
+        >
+          {cue.text}
+        </div>
+        <Typewriter
+          frame={frame}
+          start={t0 + 20}
+          text={cue.text}
+          color={theme.textMuted}
+          charsPerFrame={2.2}
+          style={{ fontFamily: FONT_MONO, fontSize: 22, letterSpacing: 3 }}
+        />
       </div>
       <div
         style={{
@@ -48,9 +50,9 @@ export const SpotlightScene = ({ cue, time }: SceneRenderProps) => {
           bottom: -100,
           left: `${x - 18}%`,
           width: 430,
-          background:
-            "linear-gradient(90deg, rgba(91,140,255,0) 0%, rgba(91,140,255,0.25) 25%, rgba(91,140,255,0.45) 42%, rgba(255,255,255,0.72) 50%, rgba(91,140,255,0.45) 58%, rgba(91,140,255,0.25) 75%, rgba(91,140,255,0) 100%)",
+          background: `linear-gradient(90deg, ${theme.secondary}00 0%, ${theme.secondary}55 25%, ${theme.secondary}88 42%, rgba(255,255,255,0.72) 50%, ${theme.secondary}88 58%, ${theme.secondary}55 75%, ${theme.secondary}00 100%)`,
           transform: "rotate(-5deg)",
+          pointerEvents: "none",
         }}
       />
       <div
@@ -62,8 +64,9 @@ export const SpotlightScene = ({ cue, time }: SceneRenderProps) => {
           width: 4,
           backgroundColor: "rgba(255,255,255,0.9)",
           boxShadow: "0 0 34px 10px rgba(255,255,255,0.45)",
+          pointerEvents: "none",
         }}
       />
-    </div>
+    </SceneShell>
   );
 };

@@ -1,73 +1,62 @@
-import { Easing, interpolate } from "remotion";
 import type { SceneRenderProps } from "./types";
+import { theme, FONT_BODY, FONT_MONO } from "../kit/theme";
+import { DemoIcon, iconKeys, hashStr, Typewriter } from "../kit/demos";
+import { SceneShell, Kicker } from "../kit/sceneKit";
 
-const COLORS = ["#5b8cff", "#7c5bff", "#ff5b8c", "#ffb35b", "#35d0a0"];
-
-export const KeywordScene = ({ cue, time, props }: SceneRenderProps) => {
+export const KeywordScene = ({ cue, time, frame, props, shotStart }: SceneRenderProps) => {
   const keywords = (props?.keywords as string[] | undefined) ?? [cue.text];
-  const t0 = cue.start + 0.12;
   const items = keywords.slice(0, 4);
+  const base = cue.start - (shotStart ?? 0);
+  const t0 = (base + 0.2) * 30;
+  const colors = theme.decor.colors;
 
   return (
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 36,
-      }}
-    >
-      {items.map((kw, i) => {
-        const p = interpolate(time, [t0 + i * 0.35, t0 + i * 0.35 + 0.5], [0, 1], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-          easing: Easing.out(Easing.back(1.4)),
-        });
-        const bar = interpolate(time, [t0 + i * 0.35 + 0.15, t0 + i * 0.35 + 0.5], [0, 1], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        });
-        const color = COLORS[i % COLORS.length];
-        return (
-          <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-            <div
-              style={{
-                opacity: p,
-                transform: `scale(${0.7 + 0.3 * p}) rotate(${(1 - p) * -3}deg)`,
-                fontFamily: "'Microsoft YaHei', sans-serif",
-                fontSize: 62,
-                fontWeight: 800,
-                color,
-                textShadow: `0 0 60px ${color}66`,
-              }}
-            >
-              {kw}
-            </div>
-            <div
-              style={{
-                width: 260,
-                height: 6,
-                borderRadius: 3,
-                backgroundColor: "rgba(255,255,255,0.12)",
-                marginTop: 10,
-                overflow: "hidden",
-              }}
-            >
+    <SceneShell label="KEYWORDS">
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 44 }}>
+        <Kicker text={`${String(items.length).padStart(2, "0")} KEY POINTS`} color={theme.accent} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 30, width: 820 }}>
+          {items.map((kw, i) => {
+            const st = t0 + i * 16;
+            const color = colors[i % colors.length];
+            const icon = iconKeys[(i + 3 + hashStr(kw)) % iconKeys.length];
+            const appear = Math.min(1, Math.max(0, (frame - st) / 16));
+            const scale = 0.7 + 0.3 * appear;
+            return (
               <div
+                key={i}
                 style={{
-                  width: `${bar * 100}%`,
-                  height: "100%",
-                  borderRadius: 3,
-                  backgroundColor: color,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 26,
+                  opacity: appear,
+                  transform: `scale(${scale}) rotate(${(1 - appear) * -3}deg)`,
                 }}
-              />
-            </div>
-          </div>
-        );
-      })}
-    </div>
+              >
+                <div style={{ width: 108, height: 108, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 30, background: `${color}1a`, border: `1px solid ${color}66`, boxShadow: `0 0 30px ${color}33` }}>
+                  <DemoIcon frame={frame} start={st} kind={icon} color={color} size={64} strokeWidth={4.5} perPath={7} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontFamily: FONT_BODY, fontSize: 64, fontWeight: 900, color: theme.text, textShadow: `0 0 50px ${color}55`, lineHeight: 1.2 }}>
+                    {kw}
+                  </div>
+                  <div style={{ marginTop: 12, width: "100%", height: 8, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
+                    <div style={{ width: `${Math.min(100, (frame - st) / 18 * 100)}%`, height: "100%", borderRadius: 4, background: `linear-gradient(90deg, ${color}, ${theme.accent})` }} />
+                  </div>
+                </div>
+                <span style={{ fontFamily: FONT_MONO, fontSize: 26, color, letterSpacing: 3 }}>{String(i + 1).padStart(2, "0")} ›</span>
+              </div>
+            );
+          })}
+        </div>
+        <Typewriter
+          frame={frame}
+          start={t0 + items.length * 16}
+          text={cue.text}
+          color={theme.textMuted}
+          charsPerFrame={1.1}
+          style={{ fontFamily: FONT_MONO, fontSize: 24, letterSpacing: 3, opacity: 0.85 }}
+        />
+      </div>
+    </SceneShell>
   );
 };

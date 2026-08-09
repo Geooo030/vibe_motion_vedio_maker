@@ -1,0 +1,24 @@
+﻿schema: spec-driven
+
+context: |
+  vibe-video-maker 是一个 Codex SKILL（D:\agent\space\vedio_maker_space），把口播稿一键变成竖屏视频：
+  口播稿 script.txt -> edge-tts 语音与 SRT 字幕（scripts/tts.py）-> Remotion 动画模板 -> final.mp4。
+  技术栈：Node.js + Remotion 4（React 19、TypeScript）、Python + edge-tts、FFmpeg，Windows 环境。
+  模板目录 template/：src/scenes/ 7 个确定性场景组件（title/keyword/list/data/flow/quote/spotlight）、
+  src/scenePlan.ts 正则匹配场景、src/Video.tsx 主合成、scripts/tts.py、scripts/output_dir.py。
+  硬约束：动画必须确定性（禁 Math.random，一切由 frame 计算）；中文用系统字体 Microsoft YaHei。
+  已知痛点：成片画面"素"（纯文字+几何图形，无真实素材/意象，背景与配色固定，无转场系统）；
+  渲染慢（本机 i5-1135G7 4核8线程，1080x1920@30fps 约 6fps 聚合速度，37s 成片需 3-4 分钟渲染，
+  90s 成片 7-9 分钟；每次微调全片重渲；每项目重复 npm install 1-3 分钟）。
+  优化目标：借鉴 vibe-motion 架构（auto-motion 逐镜头生成 + hyperframes 设计/动效技能 + remotion-starter kit），
+  在不降低质量的前提下大幅提速，并升级画面表现力。
+
+rules:
+  proposal:
+    - 用中文书写
+    - 说明现状痛点、目标、取舍与范围
+  design:
+    - 用中文书写
+    - 给出架构图与关键决策
+  tasks:
+    - 每个任务可独立验证，标注验收标准

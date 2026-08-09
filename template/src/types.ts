@@ -1,4 +1,4 @@
-export type Cue = {
+﻿export type Cue = {
   index: number;
   start: number;
   end: number;
@@ -11,4 +11,11 @@ export type Cues = {
   height: number;
   duration: number;
   cues: Cue[];
+};
+
+export type AssetNeed = {
+  key: string;
+  kind: "image" | "logo" | "icon";
+  query: string;
+  fallback: boolean;
 };

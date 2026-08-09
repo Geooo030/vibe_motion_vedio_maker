@@ -1,0 +1,44 @@
+{
+  "name": "vibe-studio",
+  "primary": "#7c5cff",
+  "secondary": "#00e5cc",
+  "accent": "#ff4d9d",
+  "success": "#35e0a0",
+  "warn": "#ffb35b",
+  "background": "#0b0b18",
+  "surface": "rgba(255,255,255,0.08)",
+  "surfaceStrong": "rgba(255,255,255,0.14)",
+  "text": "#ffffff",
+  "textMuted": "rgba(255,255,255,0.6)",
+  "gradient": "vibe",
+  "type": {
+    "caption": 26,
+    "kicker": 34,
+    "body": 46,
+    "titleSm": 60,
+    "titleLg": 82,
+    "hero": 116
+  },
+  "spacing": {
+    "xs": 10,
+    "sm": 20,
+    "md": 36,
+    "lg": 64,
+    "xl": 96
+  },
+  "radius": {
+    "sm": 14,
+    "md": 26,
+    "lg": 44,
+    "pill": 999
+  },
+  "decor": {
+    "kind": "orbits",
+    "opacity": 0.14,
+    "colors": ["#7c5cff", "#00e5cc", "#ff4d9d", "#ffb35b"]
+  },
+  "composition": {
+    "align": "center",
+    "paddingX": 96
+  }
+}

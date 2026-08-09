@@ -1,73 +1,61 @@
-import { Easing, interpolate } from "remotion";
 import type { SceneRenderProps } from "./types";
+import { theme, FONT_BODY, FONT_MONO } from "../kit/theme";
+import { DemoIcon, iconKeys, hashStr } from "../kit/demos";
+import { SceneShell, GlassCard, Kicker } from "../kit/sceneKit";
 
-export const ListScene = ({ cue, time, props }: SceneRenderProps) => {
+export const ListScene = ({ cue, time, frame, props, shotStart }: SceneRenderProps) => {
   const items = (props?.items as string[] | undefined) ?? [cue.text];
-  const t0 = cue.start + 0.12;
-  const per = 0.42;
+  const base = cue.start - (shotStart ?? 0);
+  const t0 = (base + 0.15) * 30;
+  const per = 18;
+  const colors = theme.decor.colors;
 
   return (
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        gap: 32,
-        padding: "0 110px",
-      }}
-    >
-      {items.map((item, i) => {
-        const p = interpolate(time, [t0 + i * per, t0 + i * per + 0.45], [0, 1], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-          easing: Easing.out(Easing.cubic),
-        });
-        const active = time >= t0 + i * per && time < t0 + i * per + per * 0.9;
-        return (
-          <div
-            key={i}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 26,
-              opacity: p,
-              transform: `translateX(${(1 - p) * 70}px)`,
-            }}
-          >
-            <div
+    <SceneShell label="LIST">
+      <div style={{ display: "flex", flexDirection: "column", gap: 26, width: "100%" }}>
+        <Kicker text="要点清单" color={theme.accent} />
+        {items.slice(0, 5).map((item, i) => {
+          const st = t0 + i * per;
+          const active = frame >= st && frame < st + per + 10;
+          const color = colors[i % colors.length];
+          const icon = iconKeys[(i + hashStr(item)) % iconKeys.length];
+          const appear = Math.min(1, Math.max(0, (frame - st) / 14));
+          const slideX = (1 - appear) * 70;
+          return (
+            <GlassCard
+              key={i}
+              accent={color}
               style={{
-                width: 64,
-                height: 64,
-                borderRadius: 20,
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
-                fontFamily: "'Microsoft YaHei', sans-serif",
-                fontSize: 30,
-                fontWeight: 800,
-                color: active ? "#0b0f1c" : "#ffffff",
-                backgroundColor: active ? "#ffb35b" : "rgba(255,255,255,0.14)",
-                border: "1px solid rgba(255,255,255,0.22)",
-                transform: `scale(${active ? 1.12 : 1})`,
+                gap: 26,
+                padding: "24px 30px",
+                opacity: appear,
+                transform: `translateX(${slideX}px)`,
+                borderColor: active ? `${color}99` : undefined,
               }}
             >
-              {String(i + 1).padStart(2, "0")}
-            </div>
-            <div
-              style={{
-                fontFamily: "'Microsoft YaHei', sans-serif",
-                fontSize: 48,
-                fontWeight: 600,
-                color: active ? "#ffffff" : "rgba(255,255,255,0.62)",
-              }}
-            >
-              {item}
-            </div>
-          </div>
-        );
-      })}
-    </div>
+              <div style={{ width: 88, height: 88, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 24, background: `${color}1a`, border: `1px solid ${color}55` }}>
+                <DemoIcon frame={frame} start={st} kind={icon} color={color} size={52} strokeWidth={4} perPath={6} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontFamily: FONT_BODY, fontSize: 38, fontWeight: 700, color: active ? theme.text : theme.textMuted }}>{item}</div>
+                <div style={{ marginTop: 12, width: "100%", height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
+                  <div
+                    style={{
+                      width: `${Math.min(100, (frame - st) / per * 100)}%`,
+                      height: "100%",
+                      backgroundColor: color,
+                      boxShadow: `0 0 14px ${color}88`,
+                    }}
+                  />
+                </div>
+              </div>
+              <span style={{ fontFamily: FONT_MONO, fontSize: 22, color, letterSpacing: 2, opacity: active ? 1 : 0.5 }}>#{i + 1}</span>
+            </GlassCard>
+          );
+        })}
+      </div>
+    </SceneShell>
   );
 };

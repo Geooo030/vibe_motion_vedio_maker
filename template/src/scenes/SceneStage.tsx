@@ -1,9 +1,11 @@
-import { AbsoluteFill, interpolate } from "remotion";
-import type { ScenePlan } from "../scenePlan";
+﻿import { AbsoluteFill, interpolate } from "remotion";
+import type { ShotItem } from "../scenePlan";
 import { TitleScene } from "./TitleScene";
 import { KeywordScene } from "./KeywordScene";
 import { ListScene } from "./ListScene";
 import { DataScene } from "./DataScene";
+import { MetricRowScene } from "./MetricRowScene";
+import { CompareScene } from "./CompareScene";
 import { FlowScene } from "./FlowScene";
 import { QuoteScene } from "./QuoteScene";
 import { SpotlightScene } from "./SpotlightScene";
@@ -13,29 +15,53 @@ const REGISTRY = {
   keyword: KeywordScene,
   list: ListScene,
   data: DataScene,
+  metricrow: MetricRowScene,
+  compare: CompareScene,
   flow: FlowScene,
   quote: QuoteScene,
   spotlight: SpotlightScene,
 } as const;
 
-export const SceneStage = ({ scene, time, frame }: { scene: ScenePlan; time: number; frame: number }) => {
-  const Scene = REGISTRY[scene.scene];
-  const fadeIn = interpolate(time, [scene.cue.start, scene.cue.start + 0.18], [0, 1], {
+/**
+ * 场景舞台：按镜头渲染对应场景，time 为镜头内局部时间（秒）。
+ * 多句合并的镜头内，透明度跟随当前正在播报的句。
+ */
+export const SceneStage = ({
+  shot,
+  time,
+  frame,
+}: {
+  shot: ShotItem;
+  time: number;
+  frame: number;
+}) => {
+  const Scene = REGISTRY[shot.scene];
+  const cues = shot.cues;
+  const active =
+    cues.find((c) => time >= c.start - shot.start && time < c.end - shot.start) ??
+    cues[0];
+  if (!active) return null;
+
+  const cueStart = active.start - shot.start;
+  const cueEnd = active.end - shot.start;
+  const fadeIn = interpolate(time, [cueStart, cueStart + 0.16], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const fadeOut = interpolate(time, [scene.cue.end - 0.22, scene.cue.end], [1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const zoom = interpolate(time, [scene.cue.start, scene.cue.end], [1.035, 1], {
+  const fadeOut = interpolate(time, [cueEnd - 0.2, cueEnd], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
   return (
-    <AbsoluteFill style={{ opacity: Math.min(fadeIn, fadeOut), transform: `scale(${zoom})` }}>
-      <Scene cue={scene.cue} time={time} frame={frame} props={scene.props} />
+    <AbsoluteFill style={{ opacity: Math.min(fadeIn, fadeOut) }}>
+      <Scene
+        cue={active}
+        time={time}
+        frame={frame}
+        props={shot.props}
+        shotStart={shot.start}
+      />
     </AbsoluteFill>
   );
 };

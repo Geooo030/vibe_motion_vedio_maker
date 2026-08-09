@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts TalkVideo final.mp4",
+    "plan": "node scripts/plan.mjs",
+    "render": "node scripts/render.mjs",
+    "qa": "node scripts/qa.mjs",
     "tts": "py scripts/tts.py"
   },
   "dependencies": {
